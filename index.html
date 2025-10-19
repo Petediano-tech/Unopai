@@ -1,0 +1,2375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anop - Educational Platform</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.worker.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --accent: #4cc9f0;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --success: #4bb543;
+            --warning: #ffcc00;
+            --danger: #dc3545;
+            --gray: #6c757d;
+            --gradient: linear-gradient(135deg, #4361ee, #3a0ca3);
+            --card-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --dark-bg: #1a1a1a;
+            --dark-card: #2d2d2d;
+            --neon-pink: #ff0080;
+            --neon-blue: #00ffff;
+            --neon-purple: #bf00ff;
+            --neon-green: #00ff00;
+        }
+
+        body {
+            background-color: #f5f7fb;
+            color: var(--dark);
+            overflow-x: hidden;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        body.dark-theme {
+            background-color: var(--dark-bg);
+            color: #e0e0e0;
+        }
+
+        .app-container {
+            max-width: 480px;
+            margin: 0 auto;
+            background-color: white;
+            min-height: 100vh;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+            transition: background-color 0.3s;
+        }
+
+        .dark-theme .app-container {
+            background-color: var(--dark-bg);
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Page Container */
+        .page-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow-y: auto;
+            padding-bottom: 70px;
+            transform: translateX(100%);
+            opacity: 0;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+            pointer-events: none;
+        }
+
+        .page-container.active {
+            transform: translateX(0);
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        /* Header Styles */
+        .header {
+            background: var(--gradient);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .menu-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.3s;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            font-weight: 700;
+            font-size: 1.8rem;
+        }
+
+        .logo-a {
+            font-size: 2.5rem;
+            color: #4cc9f0;
+            display: inline-block;
+            animation: logoAnimation 3s infinite;
+        }
+
+        @keyframes logoAnimation {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            25% { transform: scale(1.1) rotate(-5deg); }
+            50% { transform: scale(1.2) rotate(5deg); }
+            75% { transform: scale(1.1) rotate(-5deg); }
+        }
+
+        /* Profile Avatar */
+        .profile-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            position: relative;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .profile-avatar::before {
+            content: '';
+            position: absolute;
+            width: 44px;
+            height: 44px;
+            background: conic-gradient(from 0deg, #ff0080, #ff8c00, #40e0d0, #ff0080);
+            border-radius: 50%;
+            animation: rotate 2s linear infinite;
+            z-index: 1;
+        }
+
+        .profile-avatar::after {
+            content: '';
+            position: absolute;
+            width: 36px;
+            height: 36px;
+            background: white;
+            border-radius: 50%;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-image: url('https://i.ibb.co/FqhcVTTT/file-0000000032246230a968a7bb552d229d.png');
+            background-size: cover;
+            background-position: center;
+        }
+
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -300px;
+            width: 300px;
+            height: 100%;
+            background: white;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+            z-index: 200;
+            transition: left 0.3s ease;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .dark-theme .sidebar {
+            background: var(--dark-card);
+        }
+
+        .sidebar.active {
+            left: 0;
+        }
+
+        .sidebar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .dark-theme .sidebar-header {
+            border-bottom: 1px solid #444;
+        }
+
+        .sidebar-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--gray);
+            cursor: pointer;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+        }
+
+        .sidebar-menu li {
+            margin-bottom: 15px;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            color: var(--dark);
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .dark-theme .sidebar-menu a {
+            color: #e0e0e0;
+        }
+
+        .sidebar-menu a:hover, .sidebar-menu a.active {
+            background: var(--gradient);
+            color: white;
+        }
+
+        .sidebar-menu i {
+            margin-right: 10px;
+            font-size: 1.2rem;
+            width: 25px;
+            text-align: center;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 150;
+            display: none;
+        }
+
+        .overlay.active {
+            display: block;
+        }
+
+        /* Page Content */
+        .page-content {
+            padding: 20px;
+        }
+
+        /* Home Page */
+        .intro-section {
+            background: var(--gradient);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .action-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .action-btn {
+            background: white;
+            border: none;
+            padding: 20px 15px;
+            border-radius: 12px;
+            box-shadow: var(--card-shadow);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .dark-theme .action-btn {
+            background: var(--dark-card);
+        }
+
+        .action-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .action-btn i {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: var(--primary);
+        }
+
+        .action-btn span {
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .dark-theme .action-btn span {
+            color: #e0e0e0;
+        }
+
+        .daily-quote {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 25px;
+            border-left: 5px solid var(--accent);
+        }
+
+        .dark-theme .daily-quote {
+            background: var(--dark-card);
+        }
+
+        /* Enhanced AI Chat Page */
+        .ai-chat-container {
+            height: 500px;
+            display: flex;
+            flex-direction: column;
+            border-radius: 20px;
+            overflow: hidden;
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
+            border: 2px solid var(--neon-purple);
+            box-shadow: 0 0 20px rgba(191, 0, 255, 0.3);
+        }
+
+        .chat-header {
+            background: linear-gradient(90deg, var(--neon-purple), var(--neon-blue));
+            color: white;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .ai-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--neon-pink), var(--neon-blue));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            animation: glow 2s infinite alternate;
+        }
+
+        @keyframes glow {
+            0% { box-shadow: 0 0 10px var(--neon-pink); }
+            100% { box-shadow: 0 0 20px var(--neon-blue), 0 0 30px var(--neon-purple); }
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: rgba(15, 15, 35, 0.9);
+        }
+
+        .message {
+            margin-bottom: 20px;
+            max-width: 85%;
+            animation: messageSlide 0.3s ease;
+        }
+
+        @keyframes messageSlide {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.user {
+            margin-left: auto;
+        }
+
+        .message-content {
+            padding: 15px 20px;
+            border-radius: 25px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+
+        .message.ai .message-content {
+            background: linear-gradient(135deg, #2d00f7, #6a00ff);
+            border-bottom-left-radius: 5px;
+        }
+
+        .message.user .message-content {
+            background: linear-gradient(135deg, var(--neon-pink), var(--neon-purple));
+            border-bottom-right-radius: 5px;
+        }
+
+        .message-typing {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 10px 20px;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--neon-blue);
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-10px); }
+        }
+
+        .chat-input-container {
+            display: flex;
+            padding: 20px;
+            background: rgba(26, 26, 46, 0.9);
+            border-top: 1px solid rgba(191, 0, 255, 0.3);
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 15px 20px;
+            border: 2px solid var(--neon-purple);
+            border-radius: 25px;
+            margin-right: 15px;
+            background: rgba(15, 15, 35, 0.8);
+            color: white;
+            font-size: 1rem;
+        }
+
+        .chat-input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .send-btn {
+            background: linear-gradient(135deg, var(--neon-pink), var(--neon-purple));
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.3s;
+            box-shadow: 0 0 15px rgba(255, 0, 128, 0.5);
+        }
+
+        .send-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 20px rgba(255, 0, 128, 0.8);
+        }
+
+        /* Enhanced PDF Viewer */
+        .pdf-fullscreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: white;
+            z-index: 1000;
+            display: none;
+            flex-direction: column;
+        }
+
+        .pdf-fullscreen.active {
+            display: flex;
+        }
+
+        .pdf-toolbar {
+            background: var(--gradient);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .pdf-content {
+            flex: 1;
+            overflow: auto;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+
+        .pdf-page {
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            background: white;
+        }
+
+        .pdf-controls {
+            position: fixed;
+            right: 20px;
+            bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .pdf-control-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            cursor: pointer;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s;
+        }
+
+        .pdf-control-btn:hover {
+            transform: scale(1.1);
+            background: var(--secondary);
+        }
+
+        .file-browser {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 20px;
+        }
+
+        .dark-theme .file-browser {
+            background: var(--dark-card);
+        }
+
+        .file-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .file-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .dark-theme .file-item {
+            border-bottom: 1px solid #444;
+        }
+
+        .file-item:hover {
+            background: #f8f9fa;
+        }
+
+        .dark-theme .file-item:hover {
+            background: #333;
+        }
+
+        .file-item i {
+            font-size: 1.5rem;
+            color: var(--primary);
+            margin-right: 15px;
+            width: 30px;
+            text-align: center;
+        }
+
+        .file-info h4 {
+            margin-bottom: 5px;
+        }
+
+        .file-info p {
+            color: var(--gray);
+            font-size: 0.8rem;
+        }
+
+        /* Quiz Section */
+        .quiz-container {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 20px;
+        }
+
+        .dark-theme .quiz-container {
+            background: var(--dark-card);
+        }
+
+        .quiz-level {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .level-badge {
+            background: var(--gradient);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .quiz-stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 25px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+
+        .quiz-question {
+            font-size: 1.3rem;
+            margin-bottom: 25px;
+            text-align: center;
+            line-height: 1.5;
+        }
+
+        .quiz-options {
+            display: grid;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .quiz-option {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 18px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1rem;
+        }
+
+        .dark-theme .quiz-option {
+            background: #333;
+            border: 2px solid #444;
+        }
+
+        .quiz-option:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .quiz-option.selected {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .quiz-option.correct {
+            background: var(--success);
+            color: white;
+            border-color: var(--success);
+        }
+
+        .quiz-option.wrong {
+            background: var(--danger);
+            color: white;
+            border-color: var(--danger);
+        }
+
+        .quiz-feedback {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .quiz-feedback.correct {
+            background: rgba(75, 181, 67, 0.1);
+            color: var(--success);
+            border: 1px solid var(--success);
+        }
+
+        .quiz-feedback.wrong {
+            background: rgba(220, 53, 69, 0.1);
+            color: var(--danger);
+            border: 1px solid var(--danger);
+        }
+
+        .quiz-actions {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+        }
+
+        .quiz-btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .quiz-prev {
+            background: #e9ecef;
+            color: var(--dark);
+        }
+
+        .dark-theme .quiz-prev {
+            background: #444;
+            color: #e0e0e0;
+        }
+
+        .quiz-next {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Developers Page */
+        .developers-page {
+            padding: 20px;
+        }
+
+        .page-title {
+            text-align: center;
+            margin-bottom: 30px;
+            color: var(--primary);
+        }
+
+        .page-subtitle {
+            text-align: center;
+            color: var(--gray);
+            margin-bottom: 40px;
+            font-size: 1.1rem;
+        }
+
+        .main-developer {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            color: white;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .main-developer::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
+            transform: rotate(45deg);
+            animation: shine 3s infinite;
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+
+        .main-developer-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: gold;
+            color: #333;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .profile-avatar-main {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .profile-avatar-main::before {
+            content: '';
+            position: absolute;
+            width: 124px;
+            height: 124px;
+            background: conic-gradient(from 0deg, #ff0080, #ff8c00, #40e0d0, #ff0080);
+            border-radius: 50%;
+            animation: rotate 3s linear infinite;
+            z-index: 1;
+        }
+
+        .profile-avatar-main-inner {
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 3px solid white;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2;
+            position: relative;
+        }
+
+        .profile-avatar-main img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .developer-name {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .developer-role {
+            font-size: 1rem;
+            opacity: 0.9;
+            margin-bottom: 15px;
+        }
+
+        .developer-bio {
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .developer-contact {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .contact-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 25px;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+        }
+
+        .contact-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            background: white;
+            color: var(--primary);
+            border: none;
+            padding: 12px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Team Section */
+        .team-section {
+            margin-top: 40px;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 25px;
+            color: var(--primary);
+            font-size: 1.3rem;
+        }
+
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .team-member {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: var(--card-shadow);
+            transition: all 0.3s;
+            border: 1px solid #f0f0f0;
+        }
+
+        .dark-theme .team-member {
+            background: var(--dark-card);
+        }
+
+        .team-member:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .profile-avatar-team {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--gradient);
+            padding: 3px;
+        }
+
+        .profile-avatar-team-inner {
+            width: 74px;
+            height: 74px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 2px solid white;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .profile-avatar-team img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .team-member-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: var(--dark);
+        }
+
+        .dark-theme .team-member-name {
+            color: #e0e0e0;
+        }
+
+        .team-member-role {
+            font-size: 0.8rem;
+            color: var(--gray);
+            margin-bottom: 10px;
+        }
+
+        /* Special avatar for Christina */
+        .female-avatar {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+        }
+
+        .female-avatar .profile-avatar-team-inner {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2rem;
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: white;
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+            z-index: 100;
+        }
+
+        .dark-theme .bottom-nav {
+            background: var(--dark-card);
+        }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: var(--gray);
+            cursor: pointer;
+            transition: color 0.3s;
+            font-size: 0.8rem;
+        }
+
+        .nav-btn i {
+            font-size: 1.3rem;
+            margin-bottom: 5px;
+        }
+
+        .nav-btn.active {
+            color: var(--primary);
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .app-container {
+                box-shadow: none;
+            }
+            
+            .team-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .action-buttons {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <button class="menu-btn" id="menuBtn">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="logo">
+                <span class="logo-a">A</span>nop
+            </div>
+            <div class="profile-avatar" id="profileBtn"></div>
+        </header>
+
+        <!-- Sidebar -->
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h3>Menu</h3>
+                <button class="sidebar-close" id="sidebarClose">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <ul class="sidebar-menu">
+                <li><a href="#" class="active" id="sidebarHome"><i class="fas fa-home"></i> Home</a></li>
+                <li><a href="#" id="sidebarQuiz"><i class="fas fa-question-circle"></i> Quiz Lessons</a></li>
+                <li><a href="#" id="sidebarQuotes"><i class="fas fa-quote-left"></i> Motivation Quotes</a></li>
+                <li><a href="#" id="sidebarTips"><i class="fas fa-lightbulb"></i> Tips & Tricks</a></li>
+                <li><a href="#" id="sidebarAiChat"><i class="fas fa-robot"></i> AI Chat Assistant</a></li>
+                <li><a href="#" id="sidebarPdf"><i class="fas fa-file-pdf"></i> PDF Viewer</a></li>
+                <li><a href="#" id="sidebarSettings"><i class="fas fa-cog"></i> Settings</a></li>
+            </ul>
+        </div>
+        <div class="overlay" id="overlay"></div>
+
+        <!-- Home Page -->
+        <div class="page-container active" id="homePage">
+            <div class="page-content">
+                <section class="intro-section">
+                    <h1>Welcome to Anop</h1>
+                    <p>To improve education by creating an easy and enjoyable learning environment that inspires everyone to pursue knowledge with enthusiasm and dedication.</p>
+                </section>
+
+                <div class="action-buttons">
+                    <div class="action-btn" id="quickQuizBtn">
+                        <i class="fas fa-brain"></i>
+                        <span>Quick Quiz</span>
+                    </div>
+                    <div class="action-btn" id="studyPlanBtn">
+                        <i class="fas fa-calendar-check"></i>
+                        <span>Study Plan</span>
+                    </div>
+                    <div class="action-btn" id="aiChatBtn">
+                        <i class="fas fa-robot"></i>
+                        <span>AI Chat</span>
+                    </div>
+                    <div class="action-btn" id="pdfViewerBtn">
+                        <i class="fas fa-file-pdf"></i>
+                        <span>PDF Viewer</span>
+                    </div>
+                </div>
+
+                <section class="daily-quote">
+                    <h3><i class="fas fa-quote-left"></i> Quote of the Day</h3>
+                    <p id="dailyQuoteText">"Education is the most powerful weapon which you can use to change the world." - Nelson Mandela</p>
+                </section>
+            </div>
+        </div>
+
+        <!-- Quiz Page -->
+        <div class="page-container" id="quizPage">
+            <div class="page-content">
+                <div class="page-header">
+                    <button class="back-btn" id="quizBackBtn">
+                        <i class="fas fa-arrow-left"></i> Back
+                    </button>
+                    <h2>Quiz Challenge</h2>
+                </div>
+                
+                <div class="quiz-container">
+                    <div class="quiz-level">
+                        <span class="level-badge" id="quizLevel">Level 1</span>
+                    </div>
+                    
+                    <div class="quiz-stats">
+                        <div class="stat-item">
+                            <div class="stat-value" id="quizScore">0</div>
+                            <div class="stat-label">Score</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="quizProgress">1/10</div>
+                            <div class="stat-label">Progress</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="quizLives">3</div>
+                            <div class="stat-label">Lives</div>
+                        </div>
+                    </div>
+                    
+                    <div class="quiz-question" id="quizQuestion">
+                        Loading question...
+                    </div>
+                    
+                    <div class="quiz-options" id="quizOptions">
+                        <!-- Options will be loaded here -->
+                    </div>
+                    
+                    <div id="quizFeedback"></div>
+                    
+                    <div class="quiz-actions">
+                        <button class="quiz-btn quiz-prev" id="quizPrevBtn">
+                            <i class="fas fa-arrow-left"></i> Previous
+                        </button>
+                        <button class="quiz-btn quiz-next" id="quizNextBtn">
+                            Next <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Chat Page -->
+        <div class="page-container" id="aiChatPage">
+            <div class="page-content">
+                <div class="page-header">
+                    <button class="back-btn" id="aiChatBackBtn">
+                        <i class="fas fa-arrow-left"></i> Back
+                    </button>
+                    <h2>AI Learning Assistant</h2>
+                </div>
+                
+                <div class="ai-chat-container">
+                    <div class="chat-header">
+                        <div class="ai-avatar">
+                            <i class="fas fa-robot"></i>
+                        </div>
+                        <div>
+                            <h3>Anop AI Assistant</h3>
+                            <small>Powered by Advanced AI • Always Learning</small>
+                        </div>
+                    </div>
+                    
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="message ai">
+                            <div class="message-content">
+                                👋 Hello! I'm your advanced AI learning assistant! I can help you with:
+                                <br>• 📚 Homework and assignments
+                                <br>• 🔍 Research and explanations  
+                                <br>• 💡 Study strategies and tips
+                                <br>• 🎯 Exam preparation
+                                <br>• 📖 Concept clarification
+                                <br><br>What would you like to learn about today?
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="chat-input-container">
+                        <input type="text" class="chat-input" id="chatInput" placeholder="Ask me anything about your studies...">
+                        <button class="send-btn" id="sendMessageBtn">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PDF Viewer Page -->
+        <div class="page-container" id="pdfPage">
+            <div class="page-content">
+                <div class="page-header">
+                    <button class="back-btn" id="pdfBackBtn">
+                        <i class="fas fa-arrow-left"></i> Back
+                    </button>
+                    <h2>PDF Viewer</h2>
+                </div>
+                
+                <div class="file-browser">
+                    <h3>Your Documents</h3>
+                    <p class="file-info">Tap on any document to open it in full screen</p>
+                    
+                    <div class="file-list" id="fileList">
+                        <!-- Files will be listed here -->
+                    </div>
+                </div>
+                
+                <div class="pdf-placeholder">
+                    <div style="text-align: center; padding: 40px 20px;">
+                        <i class="fas fa-file-pdf" style="font-size: 4rem; color: var(--primary); margin-bottom: 20px;"></i>
+                        <h3>No Document Selected</h3>
+                        <p>Choose a document from the list above to start reading</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Full Screen PDF Viewer -->
+        <div class="pdf-fullscreen" id="pdfFullscreen">
+            <div class="pdf-toolbar">
+                <button class="back-btn" id="pdfCloseBtn">
+                    <i class="fas fa-arrow-left"></i> Back
+                </button>
+                <h3 id="pdfTitle">Document</h3>
+                <div class="pdf-info">
+                    Page <span id="currentPage">1</span> of <span id="totalPages">1</span>
+                </div>
+            </div>
+            
+            <div class="pdf-content" id="pdfContent">
+                <!-- PDF pages will be rendered here -->
+            </div>
+            
+            <div class="pdf-controls">
+                <button class="pdf-control-btn" id="pdfZoomOutBtn">
+                    <i class="fas fa-search-minus"></i>
+                </button>
+                <button class="pdf-control-btn" id="pdfZoomInBtn">
+                    <i class="fas fa-search-plus"></i>
+                </button>
+                <button class="pdf-control-btn" id="pdfPrevPageBtn">
+                    <i class="fas fa-arrow-up"></i>
+                </button>
+                <button class="pdf-control-btn" id="pdfNextPageBtn">
+                    <i class="fas fa-arrow-down"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Settings Page -->
+        <div class="page-container" id="settingsPage">
+            <div class="page-content">
+                <div class="page-header">
+                    <button class="back-btn" id="settingsBackBtn">
+                        <i class="fas fa-arrow-left"></i> Back
+                    </button>
+                    <h2>Settings</h2>
+                </div>
+                
+                <div class="settings-option" id="themeOption">
+                    <div class="option-info">
+                        <i class="fas fa-palette"></i>
+                        <span>Theme Selection</span>
+                    </div>
+                    <div class="option-control">
+                        <select id="themeSelector">
+                            <option value="light">Light</option>
+                            <option value="dark">Dark</option>
+                            <option value="auto">Auto</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="settings-option" id="fontOption">
+                    <div class="option-info">
+                        <i class="fas fa-font"></i>
+                        <span>Font Selection</span>
+                    </div>
+                    <div class="option-control">
+                        <select id="fontSelector">
+                            <option value="default">Default</option>
+                            <option value="open-sans">Open Sans</option>
+                            <option value="roboto">Roboto</option>
+                            <option value="serif">Serif</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="settings-option" id="readModeOption">
+                    <div class="option-info">
+                        <i class="fas fa-book-open"></i>
+                        <span>Read Mode</span>
+                    </div>
+                    <div class="option-control">
+                        <select id="readModeSelector">
+                            <option value="normal">Normal</option>
+                            <option value="focus">Focus</option>
+                            <option value="night">Night</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="settings-option" id="developersOption">
+                    <div class="option-info">
+                        <i class="fas fa-code"></i>
+                        <span>Developers</span>
+                    </div>
+                    <div class="option-control">
+                        <i class="fas fa-chevron-right"></i>
+                    </div>
+                </div>
+                
+                <div class="settings-option" id="aboutOption">
+                    <div class="option-info">
+                        <i class="fas fa-info-circle"></i>
+                        <span>About</span>
+                    </div>
+                </div>
+                
+                <div class="settings-option" id="termsOption">
+                    <div class="option-info">
+                        <i class="fas fa-file-contract"></i>
+                        <span>Terms & Services</span>
+                    </div>
+                </div>
+                
+                <div class="settings-option" id="faqOption">
+                    <div class="option-info">
+                        <i class="fas fa-question-circle"></i>
+                        <span>FAQ</span>
+                    </div>
+                </div>
+                
+                <div class="settings-option" id="contactOption">
+                    <div class="option-info">
+                        <i class="fas fa-envelope"></i>
+                        <span>Contact Us</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Developers Page -->
+        <div class="page-container" id="developersPage">
+            <div class="developers-page">
+                <h1 class="page-title">Meet Our Team</h1>
+                <p class="page-subtitle">The brilliant minds behind Anop Educational Platform</p>
+                
+                <!-- Main Developer -->
+                <div class="main-developer">
+                    <div class="main-developer-badge">
+                        <i class="fas fa-crown"></i> MAIN DEVELOPER
+                    </div>
+                    
+                    <div class="profile-avatar-main">
+                        <div class="profile-avatar-main-inner">
+                            <img src="https://i.ibb.co/qFph6X9Q/IMG-3078.jpg" alt="Peter Damiano" onerror="this.src='https://via.placeholder.com/150/667eea/ffffff?text=PD'">
+                        </div>
+                    </div>
+                    
+                    <h2 class="developer-name">Peter Damiano</h2>
+                    <p class="developer-role">Full Stack Developer & Project Owner</p>
+                    <p class="developer-bio">
+                        Passionate about creating innovative educational solutions. 
+                        Specialized in mobile app development and user experience design.
+                        Available for freelance projects and team collaborations.
+                    </p>
+                    
+                    <div class="developer-contact">
+                        <a href="tel:+2650987066051" class="contact-btn">
+                            <i class="fas fa-phone"></i> Call +265 098 706 6051
+                        </a>
+                        <a href="https://wa.me/2650987066051" class="contact-btn">
+                            <i class="fab fa-whatsapp"></i> WhatsApp
+                        </a>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <a href="https://peter-leo-damiano-professional-port.vercel.app/" class="action-btn" target="_blank">
+                            <i class="fas fa-globe"></i> View Portfolio
+                        </a>
+                        <a href="mailto:petdamiano77@gmail.com" class="action-btn">
+                            <i class="fas fa-envelope"></i> Hire Me
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Development Team -->
+                <div class="team-section">
+                    <h2 class="section-title">Development Assistants</h2>
+                    
+                    <div class="team-grid">
+                        <!-- Fyson Burton Nagolomwa -->
+                        <div class="team-member">
+                            <div class="profile-avatar-team">
+                                <div class="profile-avatar-team-inner">
+                                    <img src="https://i.ibb.co/DPbk2L7h/IMG-20251016-144051-HDR.jpg" alt="Fyson Burton Nagolomwa" onerror="this.src='https://via.placeholder.com/150/4361ee/ffffff?text=FB'">
+                                </div>
+                            </div>
+                            <h3 class="team-member-name">Fyson Burton Nagolomwa</h3>
+                            <p class="team-member-role">Development Assistant</p>
+                        </div>
+                        
+                        <!-- Bruno Musunge -->
+                        <div class="team-member">
+                            <div class="profile-avatar-team">
+                                <div class="profile-avatar-team-inner">
+                                    <img src="https://i.ibb.co/90gw0J5/IMG-20251016-143548-HDR.jpg" alt="Bruno Musunge" onerror="this.src='https://via.placeholder.com/150/3a0ca3/ffffff?text=BM'">
+                                </div>
+                            </div>
+                            <h3 class="team-member-name">Bruno Musunge</h3>
+                            <p class="team-member-role">Development Assistant</p>
+                        </div>
+                        
+                        <!-- Aaron Patrick Mtuwa -->
+                        <div class="team-member">
+                            <div class="profile-avatar-team">
+                                <div class="profile-avatar-team-inner">
+                                    <img src="https://i.ibb.co/4w1h15jG/IMG-20251016-143235-HDR.jpg" alt="Aaron Patrick Mtuwa" onerror="this.src='https://via.placeholder.com/150/4cc9f0/ffffff?text=AP'">
+                                </div>
+                            </div>
+                            <h3 class="team-member-name">Aaron Patrick Mtuwa</h3>
+                            <p class="team-member-role">Development Assistant</p>
+                        </div>
+                        
+                        <!-- Murphy Mapemba -->
+                        <div class="team-member">
+                            <div class="profile-avatar-team">
+                                <div class="profile-avatar-team-inner">
+                                    <img src="https://i.ibb.co/FL4Z9HFd/IMG-20251016-144253-HDR.jpg" alt="Murphy Mapemba" onerror="this.src='https://via.placeholder.com/150/f72585/ffffff?text=MM'">
+                                </div>
+                            </div>
+                            <h3 class="team-member-name">Murphy Mapemba</h3>
+                            <p class="team-member-role">Development Assistant</p>
+                        </div>
+                        
+                        <!-- Alfred Mathewe -->
+                        <div class="team-member">
+                            <div class="profile-avatar-team">
+                                <div class="profile-avatar-team-inner">
+                                    <img src="https://i.ibb.co/qFph6X9Q/IMG-3078.jpg" alt="Alfred Mathewe" onerror="this.src='https://via.placeholder.com/150/7209b7/ffffff?text=AM'">
+                                </div>
+                            </div>
+                            <h3 class="team-member-name">Alfred Mathewe</h3>
+                            <p class="team-member-role">Development Assistant</p>
+                        </div>
+                        
+                        <!-- Francis Rex Kilowe -->
+                        <div class="team-member">
+                            <div class="profile-avatar-team">
+                                <div class="profile-avatar-team-inner">
+                                    <img src="https://i.ibb.co/8Lg32D8y/IMG-20251016-144202-HDR.jpg" alt="Francis Rex Kilowe" onerror="this.src='https://via.placeholder.com/150/4895ef/ffffff?text=FR'">
+                                </div>
+                            </div>
+                            <h3 class="team-member-name">Francis Rex Kilowe</h3>
+                            <p class="team-member-role">Development Assistant</p>
+                        </div>
+                        
+                        <!-- Christina Matipwiri -->
+                        <div class="team-member">
+                            <div class="profile-avatar-team female-avatar">
+                                <div class="profile-avatar-team-inner">
+                                    <i class="fas fa-user-circle"></i>
+                                </div>
+                            </div>
+                            <h3 class="team-member-name">Christina Matipwiri</h3>
+                            <p class="team-member-role">Development Assistant</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <button class="nav-btn active" id="navHome">
+                <i class="fas fa-home"></i>
+                <span>Home</span>
+            </button>
+            <button class="nav-btn" id="navQuiz">
+                <i class="fas fa-brain"></i>
+                <span>Quiz</span>
+            </button>
+            <button class="nav-btn" id="navAiChat">
+                <i class="fas fa-robot"></i>
+                <span>AI Chat</span>
+            </button>
+            <button class="nav-btn" id="navPdf">
+                <i class="fas fa-file-pdf"></i>
+                <span>PDF</span>
+            </button>
+            <button class="nav-btn" id="navSettings">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- Hidden file input -->
+    <input type="file" id="fileInput" accept=".pdf,.doc,.docx,.txt,.jpg,.png" multiple style="display: none;">
+
+    <script>
+        // App State
+        const appState = {
+            currentPage: 'home',
+            currentQuiz: null,
+            currentQuestionIndex: 0,
+            quizScore: 0,
+            userAnswers: [],
+            quizLevel: 1,
+            quizLives: 3,
+            pdfDoc: null,
+            currentPdfPage: 1,
+            pdfScale: 1.5
+        };
+
+        // DOM Elements
+        const menuBtn = document.getElementById('menuBtn');
+        const sidebar = document.getElementById('sidebar');
+        const sidebarClose = document.getElementById('sidebarClose');
+        const overlay = document.getElementById('overlay');
+        
+        // Page elements
+        const homePage = document.getElementById('homePage');
+        const quizPage = document.getElementById('quizPage');
+        const aiChatPage = document.getElementById('aiChatPage');
+        const pdfPage = document.getElementById('pdfPage');
+        const settingsPage = document.getElementById('settingsPage');
+        const developersPage = document.getElementById('developersPage');
+        const pdfFullscreen = document.getElementById('pdfFullscreen');
+        
+        // Navigation buttons
+        const navHome = document.getElementById('navHome');
+        const navQuiz = document.getElementById('navQuiz');
+        const navAiChat = document.getElementById('navAiChat');
+        const navPdf = document.getElementById('navPdf');
+        const navSettings = document.getElementById('navSettings');
+        
+        // Back buttons
+        const quizBackBtn = document.getElementById('quizBackBtn');
+        const aiChatBackBtn = document.getElementById('aiChatBackBtn');
+        const pdfBackBtn = document.getElementById('pdfBackBtn');
+        const settingsBackBtn = document.getElementById('settingsBackBtn');
+        const pdfCloseBtn = document.getElementById('pdfCloseBtn');
+        
+        // Action buttons
+        const quickQuizBtn = document.getElementById('quickQuizBtn');
+        const aiChatBtn = document.getElementById('aiChatBtn');
+        const pdfViewerBtn = document.getElementById('pdfViewerBtn');
+        
+        // Sidebar menu
+        const sidebarHome = document.getElementById('sidebarHome');
+        const sidebarQuiz = document.getElementById('sidebarQuiz');
+        const sidebarAiChat = document.getElementById('sidebarAiChat');
+        const sidebarPdf = document.getElementById('sidebarPdf');
+        const sidebarSettings = document.getElementById('sidebarSettings');
+        
+        // Quiz elements
+        const quizQuestion = document.getElementById('quizQuestion');
+        const quizOptions = document.getElementById('quizOptions');
+        const quizPrevBtn = document.getElementById('quizPrevBtn');
+        const quizNextBtn = document.getElementById('quizNextBtn');
+        const quizFeedback = document.getElementById('quizFeedback');
+        const quizScore = document.getElementById('quizScore');
+        const quizProgress = document.getElementById('quizProgress');
+        const quizLevel = document.getElementById('quizLevel');
+        const quizLives = document.getElementById('quizLives');
+        
+        // AI Chat elements
+        const chatMessages = document.getElementById('chatMessages');
+        const chatInput = document.getElementById('chatInput');
+        const sendMessageBtn = document.getElementById('sendMessageBtn');
+        
+        // PDF elements
+        const fileList = document.getElementById('fileList');
+        const pdfContent = document.getElementById('pdfContent');
+        const pdfTitle = document.getElementById('pdfTitle');
+        const currentPage = document.getElementById('currentPage');
+        const totalPages = document.getElementById('totalPages');
+        const pdfZoomInBtn = document.getElementById('pdfZoomInBtn');
+        const pdfZoomOutBtn = document.getElementById('pdfZoomOutBtn');
+        const pdfPrevPageBtn = document.getElementById('pdfPrevPageBtn');
+        const pdfNextPageBtn = document.getElementById('pdfNextPageBtn');
+        const fileInput = document.getElementById('fileInput');
+        
+        // Settings elements
+        const themeSelector = document.getElementById('themeSelector');
+        const fontSelector = document.getElementById('fontSelector');
+        const readModeSelector = document.getElementById('readModeSelector');
+        const developersOption = document.getElementById('developersOption');
+        const aboutOption = document.getElementById('aboutOption');
+        const termsOption = document.getElementById('termsOption');
+        const faqOption = document.getElementById('faqOption');
+        const contactOption = document.getElementById('contactOption');
+
+        // Quiz Data (15+ questions)
+        const quizData = [
+            {
+                question: "What is the capital city of Malawi?",
+                options: ["Blantyre", "Lilongwe", "Mzuzu", "Zomba"],
+                correct: 1,
+                explanation: "Lilongwe has been the capital since 1975, replacing Zomba."
+            },
+            {
+                question: "Which lake is located in Malawi?",
+                options: ["Lake Victoria", "Lake Tanganyika", "Lake Malawi", "Lake Kariba"],
+                correct: 2,
+                explanation: "Lake Malawi is the third largest lake in Africa and covers about 20% of Malawi's area."
+            },
+            {
+                question: "When did Malawi gain independence?",
+                options: ["1956", "1964", "1972", "1980"],
+                correct: 1,
+                explanation: "Malawi gained independence from British colonial rule on July 6, 1964."
+            },
+            {
+                question: "What is the official language of Malawi?",
+                options: ["Swahili", "French", "English", "Portuguese"],
+                correct: 2,
+                explanation: "English is the official language, while Chichewa is the national language."
+            },
+            {
+                question: "Which country does NOT border Malawi?",
+                options: ["Tanzania", "Zambia", "Mozambique", "Zimbabwe"],
+                correct: 3,
+                explanation: "Malawi shares borders with Tanzania, Zambia, and Mozambique."
+            },
+            {
+                question: "What is the currency of Malawi?",
+                options: ["Malawi Dollar", "Malawi Shilling", "Malawi Kwacha", "Malawi Peso"],
+                correct: 2,
+                explanation: "The Malawian Kwacha (MWK) is the official currency."
+            },
+            {
+                question: "Which mountain is the highest in Malawi?",
+                options: ["Mount Mulanje", "Mount Zomba", "Mount Chiradzulu", "Mount Dedza"],
+                correct: 0,
+                explanation: "Mount Mulanje is the highest mountain in Malawi at 3,002 meters."
+            },
+            {
+                question: "What is the main agricultural export of Malawi?",
+                options: ["Coffee", "Tobacco", "Tea", "Sugar"],
+                correct: 1,
+                explanation: "Tobacco accounts for over 50% of Malawi's export earnings."
+            },
+            {
+                question: "Which national park is famous for elephants in Malawi?",
+                options: ["Liwonde National Park", "Kasungu National Park", "Nyika National Park", "Lengwe National Park"],
+                correct: 0,
+                explanation: "Liwonde National Park is renowned for its elephant population."
+            },
+            {
+                question: "What is the traditional dance of Malawi?",
+                options: ["Gule Wamkulu", "Malipenga", "Beni", "Both A and B"],
+                correct: 3,
+                explanation: "Both Gule Wamkulu and Malipenga are important traditional dances."
+            },
+            {
+                question: "Which river flows through Malawi?",
+                options: ["Zambezi River", "Shire River", "Limpopo River", "Congo River"],
+                correct: 1,
+                explanation: "The Shire River flows from Lake Malawi to the Zambezi River."
+            },
+            {
+                question: "What is the literacy rate in Malawi?",
+                options: ["Around 45%", "Around 62%", "Around 75%", "Around 85%"],
+                correct: 1,
+                explanation: "Malawi's literacy rate is approximately 62% according to recent estimates."
+            },
+            {
+                question: "Which city is the commercial capital of Malawi?",
+                options: ["Lilongwe", "Blantyre", "Mzuzu", "Zomba"],
+                correct: 1,
+                explanation: "Blantyre is considered the commercial and industrial capital."
+            },
+            {
+                question: "What is the main religion in Malawi?",
+                options: ["Islam", "Christianity", "Traditional African religions", "Hinduism"],
+                correct: 1,
+                explanation: "About 80% of Malawians identify as Christian."
+            },
+            {
+                question: "Which famous lake in Malawi is a UNESCO World Heritage Site?",
+                options: ["Lake Chilwa", "Lake Malombe", "Lake Malawi", "Lake Chiuta"],
+                correct: 2,
+                explanation: "Lake Malawi National Park is a UNESCO World Heritage Site."
+            }
+        ];
+
+        // Initialize the app
+        function initApp() {
+            setupEventListeners();
+            loadSampleFiles();
+            showPage('home');
+        }
+
+        // Set up all event listeners
+        function setupEventListeners() {
+            // Sidebar
+            menuBtn.addEventListener('click', openSidebar);
+            sidebarClose.addEventListener('click', closeSidebar);
+            overlay.addEventListener('click', closeSidebar);
+            
+            // Bottom navigation
+            navHome.addEventListener('click', () => showPage('home'));
+            navQuiz.addEventListener('click', () => startQuiz());
+            navAiChat.addEventListener('click', () => showPage('aiChat'));
+            navPdf.addEventListener('click', () => showPage('pdf'));
+            navSettings.addEventListener('click', () => showPage('settings'));
+            
+            // Back buttons
+            quizBackBtn.addEventListener('click', () => showPage('home'));
+            aiChatBackBtn.addEventListener('click', () => showPage('home'));
+            pdfBackBtn.addEventListener('click', () => showPage('home'));
+            settingsBackBtn.addEventListener('click', () => showPage('home'));
+            pdfCloseBtn.addEventListener('click', closePdfFullscreen);
+            
+            // Sidebar menu
+            sidebarHome.addEventListener('click', (e) => {
+                e.preventDefault();
+                showPage('home');
+                closeSidebar();
+            });
+            
+            sidebarQuiz.addEventListener('click', (e) => {
+                e.preventDefault();
+                startQuiz();
+                closeSidebar();
+            });
+            
+            sidebarAiChat.addEventListener('click', (e) => {
+                e.preventDefault();
+                showPage('aiChat');
+                closeSidebar();
+            });
+            
+            sidebarPdf.addEventListener('click', (e) => {
+                e.preventDefault();
+                showPage('pdf');
+                closeSidebar();
+            });
+            
+            sidebarSettings.addEventListener('click', (e) => {
+                e.preventDefault();
+                showPage('settings');
+                closeSidebar();
+            });
+            
+            // Action buttons
+            quickQuizBtn.addEventListener('click', () => startQuiz());
+            aiChatBtn.addEventListener('click', () => showPage('aiChat'));
+            pdfViewerBtn.addEventListener('click', () => showPage('pdf'));
+            
+            // Quiz controls
+            quizPrevBtn.addEventListener('click', prevQuestion);
+            quizNextBtn.addEventListener('click', nextQuestion);
+            
+            // AI Chat
+            sendMessageBtn.addEventListener('click', sendMessage);
+            chatInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') sendMessage();
+            });
+            
+            // PDF controls
+            pdfZoomInBtn.addEventListener('click', () => {
+                appState.pdfScale += 0.2;
+                renderPdfPage(appState.currentPdfPage);
+            });
+            
+            pdfZoomOutBtn.addEventListener('click', () => {
+                if (appState.pdfScale > 0.5) {
+                    appState.pdfScale -= 0.2;
+                    renderPdfPage(appState.currentPdfPage);
+                }
+            });
+            
+            pdfPrevPageBtn.addEventListener('click', () => {
+                if (appState.pdfDoc && appState.currentPdfPage > 1) {
+                    appState.currentPdfPage--;
+                    renderPdfPage(appState.currentPdfPage);
+                }
+            });
+            
+            pdfNextPageBtn.addEventListener('click', () => {
+                if (appState.pdfDoc && appState.currentPdfPage < appState.pdfDoc.numPages) {
+                    appState.currentPdfPage++;
+                    renderPdfPage(appState.currentPdfPage);
+                }
+            });
+            
+            // File input
+            fileInput.addEventListener('change', handleFileUpload);
+            
+            // Settings
+            themeSelector.addEventListener('change', changeTheme);
+            fontSelector.addEventListener('change', changeFont);
+            readModeSelector.addEventListener('change', changeReadMode);
+            developersOption.addEventListener('click', () => showPage('developers'));
+            aboutOption.addEventListener('click', showAbout);
+            termsOption.addEventListener('click', showTerms);
+            faqOption.addEventListener('click', showFAQ);
+            contactOption.addEventListener('click', showContact);
+        }
+
+        // Page navigation
+        function showPage(page) {
+            // Hide all pages
+            const pages = document.querySelectorAll('.page-container');
+            pages.forEach(p => {
+                p.classList.remove('active');
+            });
+            
+            // Update nav buttons
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Show selected page and update nav
+            switch(page) {
+                case 'home':
+                    homePage.classList.add('active');
+                    navHome.classList.add('active');
+                    appState.currentPage = 'home';
+                    break;
+                case 'quiz':
+                    quizPage.classList.add('active');
+                    navQuiz.classList.add('active');
+                    appState.currentPage = 'quiz';
+                    break;
+                case 'aiChat':
+                    aiChatPage.classList.add('active');
+                    navAiChat.classList.add('active');
+                    appState.currentPage = 'aiChat';
+                    break;
+                case 'pdf':
+                    pdfPage.classList.add('active');
+                    navPdf.classList.add('active');
+                    appState.currentPage = 'pdf';
+                    break;
+                case 'settings':
+                    settingsPage.classList.add('active');
+                    navSettings.classList.add('active');
+                    appState.currentPage = 'settings';
+                    break;
+                case 'developers':
+                    developersPage.classList.add('active');
+                    appState.currentPage = 'developers';
+                    break;
+            }
+        }
+
+        // Sidebar functions
+        function openSidebar() {
+            sidebar.classList.add('active');
+            overlay.classList.add('active');
+        }
+
+        function closeSidebar() {
+            sidebar.classList.remove('active');
+            overlay.classList.remove('active');
+        }
+
+        // Quiz System
+        function startQuiz() {
+            appState.currentQuiz = [...quizData];
+            appState.currentQuestionIndex = 0;
+            appState.quizScore = 0;
+            appState.userAnswers = [];
+            appState.quizLevel = 1;
+            appState.quizLives = 3;
+            
+            showPage('quiz');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            if (!appState.currentQuiz || appState.currentQuestionIndex >= appState.currentQuiz.length) {
+                endQuiz();
+                return;
+            }
+            
+            const question = appState.currentQuiz[appState.currentQuestionIndex];
+            quizQuestion.textContent = question.question;
+            
+            // Update UI
+            quizScore.textContent = appState.quizScore;
+            quizProgress.textContent = `${appState.currentQuestionIndex + 1}/${appState.currentQuiz.length}`;
+            quizLevel.textContent = `Level ${appState.quizLevel}`;
+            quizLives.textContent = appState.quizLives;
+            
+            // Clear previous options and feedback
+            quizOptions.innerHTML = '';
+            quizFeedback.innerHTML = '';
+            
+            // Add new options
+            question.options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'quiz-option';
+                if (appState.userAnswers[appState.currentQuestionIndex] === index) {
+                    optionElement.classList.add('selected');
+                }
+                optionElement.textContent = option;
+                optionElement.addEventListener('click', () => {
+                    selectOption(index);
+                });
+                quizOptions.appendChild(optionElement);
+            });
+            
+            // Update navigation buttons
+            quizPrevBtn.disabled = appState.currentQuestionIndex === 0;
+            quizNextBtn.textContent = appState.currentQuestionIndex === appState.currentQuiz.length - 1 ? 'Finish' : 'Next';
+        }
+
+        function selectOption(optionIndex) {
+            // Remove selected class from all options
+            document.querySelectorAll('.quiz-option').forEach(opt => {
+                opt.classList.remove('selected', 'correct', 'wrong');
+            });
+            
+            // Add selected class to clicked option
+            document.querySelectorAll('.quiz-option')[optionIndex].classList.add('selected');
+            
+            // Save user's answer
+            appState.userAnswers[appState.currentQuestionIndex] = optionIndex;
+            
+            // Check if answer is correct and show feedback
+            const question = appState.currentQuiz[appState.currentQuestionIndex];
+            const isCorrect = optionIndex === question.correct;
+            
+            // Highlight correct and wrong answers
+            document.querySelectorAll('.quiz-option')[question.correct].classList.add('correct');
+            if (!isCorrect) {
+                document.querySelectorAll('.quiz-option')[optionIndex].classList.add('wrong');
+                appState.quizLives--;
+            } else {
+                appState.quizScore += 10;
+            }
+            
+            // Show feedback
+            const feedbackElement = document.createElement('div');
+            feedbackElement.className = `quiz-feedback ${isCorrect ? 'correct' : 'wrong'}`;
+            feedbackElement.innerHTML = `
+                <strong>${isCorrect ? 'Correct! 🎉' : 'Incorrect! 💡'}</strong>
+                ${question.explanation ? `<br>${question.explanation}` : ''}
+            `;
+            quizFeedback.innerHTML = '';
+            quizFeedback.appendChild(feedbackElement);
+            
+            // Check if level completed
+            if ((appState.currentQuestionIndex + 1) % 10 === 0) {
+                appState.quizLevel++;
+            }
+            
+            // Check if game over
+            if (appState.quizLives <= 0) {
+                setTimeout(endQuiz, 1500);
+            }
+        }
+
+        function prevQuestion() {
+            if (appState.currentQuestionIndex > 0) {
+                appState.currentQuestionIndex--;
+                loadQuestion();
+            }
+        }
+
+        function nextQuestion() {
+            if (appState.currentQuestionIndex < appState.currentQuiz.length - 1) {
+                appState.currentQuestionIndex++;
+                loadQuestion();
+            } else {
+                endQuiz();
+            }
+        }
+
+        function endQuiz() {
+            const percentage = (appState.quizScore / (appState.currentQuiz.length * 10)) * 100;
+            let message = '';
+            
+            if (percentage >= 80) {
+                message = '🏆 Excellent! You are a Malawi expert!';
+            } else if (percentage >= 60) {
+                message = '👍 Good job! You know quite a bit about Malawi.';
+            } else if (percentage >= 40) {
+                message = '📚 Not bad! Keep learning about Malawi.';
+            } else {
+                message = '💪 Keep studying! Practice makes perfect.';
+            }
+            
+            quizPage.innerHTML = `
+                <div class="page-content">
+                    <div class="page-header">
+                        <button class="back-btn" id="quizResultsBackBtn">
+                            <i class="fas fa-arrow-left"></i> Back
+                        </button>
+                        <h2>Quiz Results</h2>
+                    </div>
+                    <div class="quiz-container">
+                        <div style="text-align: center; padding: 30px;">
+                            <div style="font-size: 4rem; margin-bottom: 20px;">${appState.quizLives > 0 ? '🎉' : '😢'}</div>
+                            <h2>${appState.quizLives > 0 ? 'Quiz Completed!' : 'Game Over!'}</h2>
+                            <div class="quiz-score" style="font-size: 3rem; margin: 20px 0;">${appState.quizScore}</div>
+                            <div class="quiz-message" style="font-size: 1.2rem; margin-bottom: 20px; color: var(--gray);">
+                                ${message}
+                            </div>
+                            <div style="margin: 30px 0;">
+                                <button class="quiz-btn quiz-next" id="retakeQuiz" style="margin-right: 10px;">
+                                    <i class="fas fa-redo"></i> Play Again
+                                </button>
+                                <button class="quiz-btn quiz-prev" id="backToHome">
+                                    <i class="fas fa-home"></i> Back to Home
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('retakeQuiz').addEventListener('click', () => {
+                startQuiz();
+            });
+            
+            document.getElementById('backToHome').addEventListener('click', () => {
+                showPage('home');
+            });
+        }
+
+        // AI Chat System
+        function sendMessage() {
+            const message = chatInput.value.trim();
+            if (!message) return;
+            
+            // Add user message
+            addMessage(message, 'user');
+            chatInput.value = '';
+            
+            // Show typing indicator
+            showTypingIndicator();
+            
+            // Simulate AI response
+            setTimeout(() => {
+                removeTypingIndicator();
+                const response = generateAIResponse(message);
+                addMessage(response, 'ai');
+            }, 1500);
+        }
+
+        function addMessage(content, sender) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}`;
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            contentDiv.textContent = content;
+            
+            messageDiv.appendChild(contentDiv);
+            chatMessages.appendChild(messageDiv);
+            
+            // Scroll to bottom
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function showTypingIndicator() {
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message ai';
+            typingDiv.id = 'typingIndicator';
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-typing';
+            
+            for (let i = 0; i < 3; i++) {
+                const dot = document.createElement('div');
+                dot.className = 'typing-dot';
+                contentDiv.appendChild(dot);
+            }
+            
+            typingDiv.appendChild(contentDiv);
+            chatMessages.appendChild(typingDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function removeTypingIndicator() {
+            const typingIndicator = document.getElementById('typingIndicator');
+            if (typingIndicator) {
+                typingIndicator.remove();
+            }
+        }
+
+        function generateAIResponse(message) {
+            const responses = {
+                greetings: [
+                    "Hello! I'm your advanced AI learning assistant! How can I help you with your studies today? 🌟",
+                    "Hi there! Ready to learn something new? I'm here to help with all your educational needs! 📚",
+                    "Greetings! I'm excited to assist you with your learning journey. What would you like to explore today? 🚀"
+                ],
+                subjects: [
+                    "That's a great subject! Let me provide you with comprehensive information and learning resources.",
+                    "I can definitely help with that subject. Here's a detailed explanation with examples to make it clear.",
+                    "Excellent choice! This subject has many interesting aspects. Let me break it down for you."
+                ],
+                homework: [
+                    "I can help with your homework! Let me provide step-by-step guidance to solve this problem.",
+                    "Homework assistance coming right up! I'll explain the concepts and help you find the solution.",
+                    "I'd be happy to help with your homework. Let's work through this together with clear explanations."
+                ],
+                default: [
+                    "That's an interesting question! Let me provide you with a comprehensive answer based on the latest educational resources.",
+                    "I understand your query. Here's a detailed explanation to help you grasp this concept completely.",
+                    "Great question! Let me break this down into understandable parts with practical examples.",
+                    "I can help with that! Here's everything you need to know about this topic in a structured way."
+                ]
+            };
+            
+            const lowerMessage = message.toLowerCase();
+            
+            if (lowerMessage.includes('hello') || lowerMessage.includes('hi') || lowerMessage.includes('hey')) {
+                return responses.greetings[Math.floor(Math.random() * responses.greetings.length)];
+            } else if (lowerMessage.includes('math') || lowerMessage.includes('science') || lowerMessage.includes('english') || lowerMessage.includes('biology') || lowerMessage.includes('physics') || lowerMessage.includes('chemistry')) {
+                return responses.subjects[Math.floor(Math.random() * responses.subjects.length)];
+            } else if (lowerMessage.includes('homework') || lowerMessage.includes('assignment') || lowerMessage.includes('problem')) {
+                return responses.homework[Math.floor(Math.random() * responses.homework.length)];
+            } else {
+                return responses.default[Math.floor(Math.random() * responses.default.length)];
+            }
+        }
+
+        // PDF Viewer System
+        function loadSampleFiles() {
+            const sampleFiles = [
+                { name: "Mathematics Notes.pdf", type: "pdf", size: "2.4 MB" },
+                { name: "Biology Textbook.pdf", type: "pdf", size: "5.7 MB" },
+                { name: "English Grammar Guide.pdf", type: "pdf", size: "1.8 MB" },
+                { name: "Chemistry Formulas.doc", type: "word", size: "3.2 MB" },
+                { name: "Physics Experiments.pdf", type: "pdf", size: "4.1 MB" }
+            ];
+            
+            fileList.innerHTML = '';
+            
+            sampleFiles.forEach((file, index) => {
+                const fileItem = document.createElement('div');
+                fileItem.className = 'file-item';
+                fileItem.innerHTML = `
+                    <i class="fas fa-file-${file.type === 'pdf' ? 'pdf' : 'word'}"></i>
+                    <div class="file-info">
+                        <h4>${file.name}</h4>
+                        <p>${file.type.toUpperCase()} • ${file.size}</p>
+                    </div>
+                `;
+                fileItem.addEventListener('click', () => {
+                    openPdfFullscreen(file.name);
+                });
+                fileList.appendChild(fileItem);
+            });
+            
+            // Add upload option
+            const uploadItem = document.createElement('div');
+            uploadItem.className = 'file-item';
+            uploadItem.innerHTML = `
+                <i class="fas fa-plus-circle"></i>
+                <div class="file-info">
+                    <h4>Upload New Document</h4>
+                    <p>PDF, Word, Text, Images</p>
+                </div>
+            `;
+            uploadItem.addEventListener('click', () => {
+                fileInput.click();
+            });
+            fileList.appendChild(uploadItem);
+        }
+
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (file && file.type === 'application/pdf') {
+                const fileReader = new FileReader();
+                fileReader.onload = function() {
+                    const typedarray = new Uint8Array(this.result);
+                    loadPdf(typedarray, file.name);
+                };
+                fileReader.readAsArrayBuffer(file);
+            } else if (file) {
+                alert('Please select a PDF file. Other formats coming soon!');
+            }
+        }
+
+        function loadPdf(data, filename) {
+            // Set up PDF.js
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.worker.min.js';
+            
+            // Load the PDF
+            pdfjsLib.getDocument(data).promise.then(function(pdf) {
+                appState.pdfDoc = pdf;
+                appState.currentPdfPage = 1;
+                
+                pdfTitle.textContent = filename;
+                totalPages.textContent = pdf.numPages;
+                currentPage.textContent = '1';
+                
+                openPdfFullscreen(filename);
+                renderPdfPage(1);
+            }).catch(function(error) {
+                console.error('Error loading PDF:', error);
+                alert('Error loading PDF. Please try another file.');
+            });
+        }
+
+        function openPdfFullscreen(filename) {
+            pdfFullscreen.classList.add('active');
+            if (filename) {
+                pdfTitle.textContent = filename;
+            }
+        }
+
+        function closePdfFullscreen() {
+            pdfFullscreen.classList.remove('active');
+        }
+
+        function renderPdfPage(pageNum) {
+            if (!appState.pdfDoc) return;
+            
+            pdfContent.innerHTML = '';
+            
+            appState.pdfDoc.getPage(pageNum).then(function(page) {
+                const viewport = page.getViewport({ scale: appState.pdfScale });
+                const canvas = document.createElement('canvas');
+                const context = canvas.getContext('2d');
+                
+                canvas.height = viewport.height;
+                canvas.width = viewport.width;
+                canvas.className = 'pdf-page';
+                
+                const renderContext = {
+                    canvasContext: context,
+                    viewport: viewport
+                };
+                
+                page.render(renderContext).promise.then(function() {
+                    pdfContent.appendChild(canvas);
+                    
+                    // Update page info
+                    appState.currentPdfPage = pageNum;
+                    currentPage.textContent = pageNum;
+                });
+            });
+        }
+
+        // Settings functions
+        function changeTheme() {
+            const theme = themeSelector.value;
+            if (theme === 'dark' || (theme === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.body.classList.add('dark-theme');
+            } else {
+                document.body.classList.remove('dark-theme');
+            }
+        }
+
+        function changeFont() {
+            const font = fontSelector.value;
+            document.body.style.fontFamily = font === 'default' ? '' : 
+                                           font === 'open-sans' ? 'Open Sans, sans-serif' :
+                                           font === 'roboto' ? 'Roboto, sans-serif' : 'Georgia, serif';
+        }
+
+        function changeReadMode() {
+            const mode = readModeSelector.value;
+            document.body.classList.remove('focus-mode', 'night-mode');
+            if (mode === 'focus') {
+                document.body.classList.add('focus-mode');
+            } else if (mode === 'night') {
+                document.body.classList.add('night-mode');
+            }
+        }
+
+        function showAbout() {
+            alert('Anop Educational Platform\nVersion 2.0\n\nAnop is dedicated to improving education in Malawi through innovative technology solutions. Our mission is to make learning accessible, engaging, and effective for everyone.');
+        }
+
+        function showTerms() {
+            alert('Terms of Service\n\n1. Acceptance of Terms\n2. User Accounts\n3. Educational Content Usage\n4. Privacy Policy\n5. Intellectual Property\n6. Limitation of Liability\n\nFull terms available at: anop-education.com/terms');
+        }
+
+        function showFAQ() {
+            alert('Frequently Asked Questions\n\nQ: How do I use the AI Chat?\nA: Simply go to the AI Chat page and start asking questions about any subject.\n\nQ: Can I upload my own documents?\nA: Yes! Use the PDF Viewer page to upload and read your documents.\n\nQ: Are the quizzes adaptive?\nA: Yes, our quizzes adjust difficulty based on your performance and include gamification elements.\n\nQ: Is there a mobile app?\nA: This is a progressive web app that works like a native app on your mobile device.');
+        }
+
+        function showContact() {
+            alert('Contact Us\n\nEmail: support@anop-education.com\nPhone: +265 987 066 052\nWebsite: anop-education.com\n\nWe\'re here to help with any questions or feedback!');
+        }
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
